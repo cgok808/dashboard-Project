@@ -56,6 +56,9 @@ const loadWeather = async () => {
   };
 };
 
+const PILL =
+  "flex items-center gap-2 h-10 px-4 rounded-full min-w-0 whitespace-nowrap";
+
 const WeatherDisplay = () => {
   const [weather, setWeather] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -69,35 +72,40 @@ const WeatherDisplay = () => {
       });
   }, []);
 
-  if (failed) return <GlassCard>Weather unavailable</GlassCard>;
-  if (!weather) return <GlassCard>Loading weather...</GlassCard>;
+  if (!weather)
+    return (
+      <GlassCard className={PILL}>
+        {failed ? "Weather unavailable" : "Loading weather..."}
+      </GlassCard>
+    );
 
   const [condition, WeatherIcon] = getCondition(weather.code, weather.isDay);
 
   return (
-    <GlassCard className='max-w-xs'>
-      <div className='text-center mb-4'>
-        <h3 className='text-lg font-semibold mb-2 pb-2 border-(color:--fg)/20 border-b-2'>
-          {weather.name}
-        </h3>
+    <div className='relative flex flex-col items-start gap-2 min-w-0'>
+      <GlassCard className={`${PILL} max-w-full`}>
         <WeatherIcon
           role='img'
           aria-label={condition}
-          className='mx-auto text-[4rem] text-(--accent)'
+          className='shrink-0 text-2xl'
         />
-        <p className='text-3xl font-bold'>{weather.temp}°F</p>
-        <p className='text-sm mb-2'>Feels like {weather.feelsLike}°F</p>
-      </div>
-
-      <div className='text-center space-y-1'>
-        <div>
-          <strong>High:</strong> {weather.high}°F
-        </div>
-        <div>
-          <strong>Low:</strong> {weather.low}°F
-        </div>
-      </div>
-    </GlassCard>
+        <span className='truncate'>
+          <span className='hidden sm:inline'>{condition} • </span>
+          {weather.name}
+        </span>
+      </GlassCard>
+      {/* Out of the flow on larger screens, so it doesn't push the clock down */}
+      <GlassCard className={`${PILL} sm:absolute sm:top-full sm:mt-2`}>
+        <strong>{Math.round(weather.temp)}°F</strong>
+        <span className='hidden sm:inline text-sm text-(--fg)/90'>
+          High {Math.round(weather.high)}° • Low {Math.round(weather.low)}°
+          <span className='hidden lg:inline'>
+            {" "}
+            • Feels like {Math.round(weather.feelsLike)}°
+          </span>
+        </span>
+      </GlassCard>
+    </div>
   );
 };
 

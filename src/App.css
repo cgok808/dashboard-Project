@@ -12,34 +12,39 @@ html {
   box-sizing: border-box;
 }
 
-/* Panel tint and accent colour, matched to each wallpaper */
+/* Panel tint, accents and sky text colour, matched to each wallpaper */
 [data-period="morning"] {
   --panel: 58 16 12;
   --accent-on-dark: #ffc247;
   --accent-on-white: #7a3200;
+  --on-sky: rgb(var(--panel));
 }
 [data-period="day"] {
   --panel: 62 14 42;
   --accent-on-dark: #ffb08a;
   --accent-on-white: #8c1f45;
+  --on-sky: rgb(var(--panel));
 }
 [data-period="evening"] {
   --panel: 30 18 92;
   --accent-on-dark: #b9c5ff;
   --accent-on-white: #3324a8;
+  --on-sky: rgb(var(--panel));
 }
 [data-period="night"] {
   --panel: 10 22 48;
   --accent-on-dark: #ffd966;
   --accent-on-white: #123f7a;
+  --on-sky: #fff;
 }
 
 /* Dark glass (default) and white glass */
 [data-glass="dark"] {
   --fg: #fff;
   --accent: var(--accent-on-dark);
-  --glass-from: rgb(var(--panel) / 0.62);
-  --glass-to: rgb(var(--panel) / 0.76);
+  --glass-rgb: var(--panel);
+  --glass-shift: 0.07;
+  --scheme: dark;
   --edge: rgb(255 255 255 / 0.16);
   --field: rgb(255 255 255 / 0.1);
   --field-edge: rgb(255 255 255 / 0.22);
@@ -49,8 +54,9 @@ html {
 [data-glass="white"] {
   --fg: rgb(var(--panel));
   --accent: var(--accent-on-white);
-  --glass-from: rgb(255 255 255 / 0.62);
-  --glass-to: rgb(255 255 255 / 0.5);
+  --glass-rgb: 255 255 255;
+  --glass-shift: -0.06;
+  --scheme: light;
   --edge: rgb(255 255 255 / 0.55);
   --field: rgb(255 255 255 / 0.25);
   --field-edge: rgb(255 255 255 / 0.6);
@@ -63,8 +69,13 @@ html {
 }
 
 .glass {
+  --alpha: 0.4; /* glass opacity */
   color: var(--fg);
-  background: linear-gradient(145deg, var(--glass-from), var(--glass-to));
+  background: linear-gradient(
+    145deg,
+    rgb(var(--glass-rgb) / calc(var(--alpha) - var(--glass-shift))),
+    rgb(var(--glass-rgb) / calc(var(--alpha) + var(--glass-shift)))
+  );
   border: 1px solid var(--edge);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.14),
@@ -73,12 +84,17 @@ html {
 }
 
 .field {
+  color-scheme: var(--scheme);
   color: var(--fg);
   background: var(--field);
   border: 1px solid var(--field-edge);
   transition:
     border-color 200ms ease,
     background-color 200ms ease;
+}
+.field option {
+  color: CanvasText;
+  background: Canvas;
 }
 .field::placeholder {
   color: color-mix(in srgb, var(--fg) 80%, transparent);
@@ -101,9 +117,59 @@ html {
   background: var(--btn-hover);
 }
 
-/* App shortcuts and small task actions */
+/* More solid than the dashboard panels, since these sit on top of them */
+.solid-glass {
+  --alpha: 0.94;
+}
+.glass-dialog {
+  --alpha: 0.7;
+}
+.glass-dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.option {
+  border: 1px solid transparent;
+  background: var(--field);
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+.option:hover {
+  background: var(--btn);
+}
+.option[aria-pressed="true"] {
+  background: var(--btn);
+  border-color: var(--accent);
+}
+
+/* Round glass buttons: grow, and give the icons a small wiggle */
+.hover-pop {
+  transition: transform 200ms ease;
+}
+.hover-pop:hover {
+  transform: scale(1.08);
+}
+.hover-pop:hover svg {
+  animation: wiggle 500ms ease;
+}
+@keyframes wiggle {
+  25% {
+    rotate: -14deg;
+  }
+  60% {
+    rotate: 10deg;
+  }
+}
+
+/* App shortcuts and small icon buttons */
+/* Layered so that utilities like `hidden` can override it */
+@layer components {
+  .icon-btn {
+    display: block;
+  }
+}
 .icon-btn {
-  display: block;
   cursor: pointer;
   border-radius: 0.5rem;
   transition:
@@ -111,17 +177,87 @@ html {
     transform 200ms ease;
 }
 .icon-btn:hover {
-  color: var(--accent);
+  color: color-mix(in srgb, var(--fg) 60%, transparent);
   transform: scale(1.1);
 }
 
-:is(a, button, input[type="checkbox"]):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+/* Proportioned like phone app icons */
+.app-tile,
+.app-slot {
+  width: 4.4rem;
+  aspect-ratio: 1;
+}
+.app-tile {
+  display: grid;
+  place-items: center;
+  border-radius: 23%;
+  font-size: 2.7rem;
+}
+@media (width >= 48rem) {
+  .app-tile,
+  .app-slot {
+    width: 6rem;
+  }
+  .app-tile {
+    font-size: 3.7rem;
+  }
 }
 
-input[type="checkbox"] {
-  accent-color: var(--accent);
+/* Switching pages: tiles glide and fade one after another. The effect is on the
+   tiles rather than the list, because fading a parent turns off their blur. */
+.app-page .app-tile {
+  --delay: calc(var(--order) * 25ms);
+  transition:
+    color 200ms ease,
+    transform 200ms ease,
+    opacity 320ms ease var(--delay),
+    translate 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay),
+    scale 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay);
+}
+.app-page[data-side] .app-tile {
+  opacity: 0;
+  scale: 0.9;
+}
+.app-page[data-side="left"] .app-tile {
+  translate: -2rem 0;
+}
+.app-page[data-side="right"] .app-tile {
+  translate: 2rem 0;
+}
+
+/* Off-screen icons are skipped, so the long list stays smooth */
+.icon-choice {
+  content-visibility: auto;
+}
+.icon-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--btn-hover) transparent;
+}
+
+/* Apps wobble while they can be edited */
+.jiggle {
+  animation: jiggle 300ms ease-in-out infinite alternate;
+}
+li:nth-child(even) > .jiggle {
+  animation-delay: -150ms;
+}
+@keyframes jiggle {
+  from {
+    rotate: -1.5deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+
+/* Keeps the clock readable over busy photos */
+[data-custom] header {
+  text-shadow: 0 0 1rem var(--sky-shadow);
+}
+
+:is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

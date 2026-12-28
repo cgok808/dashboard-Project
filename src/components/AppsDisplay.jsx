@@ -1,153 +1,145 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  PiSpotifyLogo,
-  PiSteamLogo,
-  PiGithubLogo,
-  PiRedditLogo,
-  PiGoogleDriveLogo,
-  PiYoutubeLogo,
-  PiMailbox,
-  PiStudent,
   PiArrowsClockwise,
+  PiCheckBold,
+  PiPencilSimpleBold,
+  PiPlusBold,
 } from "react-icons/pi";
-import { GlassCard } from "./GlassCard";
+import { DEFAULT_APPS, getPages, PAGE_SIZE, setSlot } from "../utils/apps";
+import AppEditor from "./AppEditor";
+import AppIcon from "./AppIcon";
 
-const AppIcon = ({ href, label, Icon, onPress, animating }) => (
-  <a
-    href={href}
-    rel='noopener noreferrer'
-    className='icon-btn'
-    aria-label={label}
-    onMouseDown={onPress}
-  >
-    <Icon
-      className={animating ? "animate-pop" : ""}
-    />
-  </a>
-);
-
-const appIcons = [
-  {
-    id: 1,
-    href: "https://youtube.com/",
-    label: "YouTube",
-    Icon: PiYoutubeLogo,
-    group: 1,
-  },
-  {
-    id: 2,
-    href: "https://reddit.com",
-    label: "Reddit",
-    Icon: PiRedditLogo,
-    group: 1,
-  },
-  {
-    id: 3,
-    href: "https://spotify.com",
-    label: "Spotify",
-    Icon: PiSpotifyLogo,
-    group: 1,
-  },
-  {
-    id: 4,
-    href: "https://store.steampowered.com/",
-    label: "Steam",
-    Icon: PiSteamLogo,
-    group: 1,
-  },
-  {
-    id: 5,
-    href: "https://github.com",
-    label: "GitHub",
-    Icon: PiGithubLogo,
-    group: 2,
-  },
-  {
-    id: 6,
-    href: "https://drive.google.com/",
-    label: "Google Drive",
-    Icon: PiGoogleDriveLogo,
-    group: 2,
-  },
-  {
-    id: 7,
-    href: "https://mail.google.com",
-    label: "Gmail",
-    Icon: PiMailbox,
-    group: 2,
-  },
-];
-
-const altGroup2 = [
-  {
-    id: 21,
-    href: "https://lamaku.hawaii.edu/d2l/home",
-    label: "Lamaku",
-    Icon: PiStudent,
-  },
-];
+const loadApps = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("apps"));
+    return Array.isArray(saved) ? saved : DEFAULT_APPS;
+  } catch {
+    return DEFAULT_APPS;
+  }
+};
 
 const AppsDisplay = () => {
-  const [altBottom, setAltBottom] = useState(false);
-  const [animatingId, setAnimatingId] = useState(null);
+  const [apps, setApps] = useState(loadApps);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedSlot, setEditedSlot] = useState(null);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [turns, setTurns] = useState(0);
+  const [animating, setAnimating] = useState(null);
 
-  const triggerAnim = (id) => {
-    setAnimatingId(id);
-    setTimeout(() => setAnimatingId((s) => (s === id ? null : s)), 400);
+  useEffect(() => {
+    localStorage.setItem("apps", JSON.stringify(apps));
+  }, [apps]);
+
+  const pages = getPages(apps, isEditing);
+  // The chosen page can disappear when its last app is removed
+  const activeIndex = pageIndex < pages.length ? pageIndex : 0;
+
+  const pop = (id) => {
+    setAnimating(id);
+    setTimeout(() => setAnimating((s) => (s === id ? null : s)), 400);
+  };
+
+  const showNextPage = () => {
+    setTurns(turns + 1);
+    setPageIndex((activeIndex + 1) % pages.length);
+  };
+
+  const renderSlot = (app, slot) => {
+    // Tiles move one after another when the page changes
+    const style = { "--order": slot % PAGE_SIZE };
+
+    if (isEditing)
+      return (
+        <li key={slot} className='app-slot' style={style}>
+          <button
+            type='button'
+            onClick={() => setEditedSlot(slot)}
+            aria-label={app ? `Change ${app.name}` : "Add an app"}
+            title={app ? `Change ${app.name}` : "Add an app"}
+            className={`glass icon-btn app-tile ${app ? "jiggle" : "border-dashed"}`}
+          >
+            {app ? <AppIcon app={app} /> : <PiPlusBold className='text-2xl' />}
+          </button>
+        </li>
+      );
+
+    return (
+      <li key={slot} className='app-slot' style={style}>
+        {app && (
+          <a
+            href={app.url}
+            rel='noopener noreferrer'
+            aria-label={app.name}
+            title={app.name}
+            onMouseDown={() => pop(slot)}
+            className='glass icon-btn app-tile'
+          >
+            <AppIcon
+              app={app}
+              className={animating === slot ? "animate-pop" : ""}
+            />
+          </a>
+        )}
+      </li>
+    );
   };
 
   return (
-    <div className='flex flex-col gap-8 p-4 items-center lg:items-end transform-gpu will-change-transform'>
-      {[1, 2].map((groupId) => {
-        const isBottom = groupId === 2;
-        const iconsToShow = isBottom
-          ? altBottom
-            ? altGroup2
-            : appIcons.filter((a) => a.group === 2)
-          : appIcons.filter((a) => a.group === groupId);
-
-        return (
-          <GlassCard
-            key={groupId}
-            className='p-4 inline-flex max-w-max transform-gpu will-change-transform'
+    <div className='flex flex-col items-center gap-5'>
+      <nav aria-label='App shortcuts' className='grid'>
+        {/* Every page sits in the same place, so one can glide out as the next
+            glides in */}
+        {pages.map((page, index) => (
+          <ul
+            key={page.start}
+            inert={index !== activeIndex}
+            data-side={
+              index === activeIndex
+                ? undefined
+                : index < activeIndex
+                  ? "left"
+                  : "right"
+            }
+            className='app-page col-start-1 row-start-1 grid grid-cols-4 lg:grid-cols-8 gap-4 lg:gap-5'
           >
-            <ul className='flex items-center gap-4 text-3xl md:text-4xl lg:text-6xl'>
-              {iconsToShow.map((app) => (
-                <li key={app.id} className='p-2'>
-                  <AppIcon
-                    {...app}
-                    onPress={() => triggerAnim(app.id)}
-                    animating={animatingId === app.id}
-                  />
-                </li>
-              ))}
+            {page.slots.map((app, i) => renderSlot(app, page.start + i))}
+            {/* Keeps the arrow's place free */}
+            <li aria-hidden='true' className='app-slot' />
+          </ul>
+        ))}
+        {pages.length > 1 && (
+          <button
+            type='button'
+            onClick={showNextPage}
+            className='glass icon-btn app-tile col-start-1 row-start-1 self-end justify-self-end'
+            aria-label='Show more apps'
+            title='Show more apps'
+          >
+            <PiArrowsClockwise
+              className='transition-transform duration-500 ease-out'
+              style={{ transform: `rotate(${turns * 180}deg)` }}
+            />
+          </button>
+        )}
+      </nav>
 
-              {isBottom && (
-                <li className='p-2'>
-                  <button
-                    type='button'
-                    onClick={() => {
-                      triggerAnim("toggle");
-                      setAltBottom((s) => !s);
-                    }}
-                    className='icon-btn'
-                    aria-pressed={altBottom}
-                    aria-label={
-                      altBottom ? "Show default icons" : "Show alternate icons"
-                    }
-                  >
-                    <PiArrowsClockwise
-                      className={
-                        animatingId === "toggle" ? "animate-pop" : ""
-                      }
-                    />
-                  </button>
-                </li>
-              )}
-            </ul>
-          </GlassCard>
-        );
-      })}
+      <button
+        type='button'
+        onClick={() => setIsEditing(!isEditing)}
+        className='glass hover-pop flex items-center gap-2 h-9 px-4 rounded-full text-sm font-semibold cursor-pointer'
+      >
+        {isEditing ? <PiCheckBold /> : <PiPencilSimpleBold />}
+        {isEditing ? "Done" : "Edit apps"}
+      </button>
+
+      {editedSlot !== null && (
+        <AppEditor
+          app={apps[editedSlot]}
+          onSave={(app) => setApps(setSlot(apps, editedSlot, app))}
+          onRemove={() => setApps(setSlot(apps, editedSlot, null))}
+          onClose={() => setEditedSlot(null)}
+        />
+      )}
     </div>
   );
 };

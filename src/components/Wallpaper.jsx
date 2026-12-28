@@ -20,7 +20,7 @@ const getPeriodForHour = (hour) => {
 
 const UPDATE_INTERVAL_MS = 1000;
 
-const Wallpaper = ({ children, glass }) => {
+const Wallpaper = ({ children, glass, custom }) => {
   const [period, setPeriod] = useState(() =>
     getPeriodForHour(new Date().getHours())
   );
@@ -36,13 +36,18 @@ const Wallpaper = ({ children, glass }) => {
     return () => clearInterval(interval);
   }, []);
 
+  const image = custom.isOn ? custom.photo.url : images[period];
+
   return (
     <div
       data-period={period}
       data-glass={glass}
+      data-custom={custom.isOn || undefined}
       className='wallpaper bg-cover bg-center'
       style={{
-        backgroundImage: `url(${images[period]})`,
+        ...(custom.isOn && custom.photo.theme),
+        // Nothing until a saved photo is ready, so the default never flashes
+        backgroundImage: custom.isWaiting ? "none" : `url("${image}")`,
         position: "fixed",
         top: 0,
         left: 0,

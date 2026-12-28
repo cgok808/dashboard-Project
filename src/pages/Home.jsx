@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import Wallpaper from "../components/Wallpaper";
 import TimeDisplay from "../components/TimeDisplay";
-import ToDoList from "../components/ToDoList";
 import AppsDisplay from "../components/AppsDisplay";
 import WeatherDisplay from "../components/WeatherDisplay";
 import SiteSearch from "../components/SiteSearch";
 import GlassSwitch from "../components/GlassSwitch";
+import WallpaperMenu from "../components/WallpaperMenu";
+import useCustomWallpaper from "../hooks/useCustomWallpaper";
 
 const DEFAULT_GLASS = "dark"; // "dark" or "white"
 
@@ -16,34 +17,31 @@ const getSavedGlass = () => {
 
 const Home = () => {
   const [glass, setGlass] = useState(getSavedGlass);
+  const wallpaper = useCustomWallpaper();
 
   useEffect(() => {
     localStorage.setItem("glass", glass);
   }, [glass]);
 
   return (
-    <Wallpaper glass={glass}>
-      <div className='flex justify-end p-4 pb-0 md:absolute md:top-0 md:right-0 md:z-50'>
-        <GlassSwitch glass={glass} onChange={setGlass} />
-      </div>
-      <div className='flex flex-col justify-center items-center gap-8 md:flex-row md:justify-around min-h-screen p-4 box-border overflow-y-auto'>
-        {/* Left side */}
-        <div className='flex flex-col justify-center md:items-center md:h-full mb-8 md:mb-0 gap-8'>
-          <SiteSearch />
-          <ToDoList />
+    <Wallpaper glass={glass} custom={wallpaper}>
+      <div className='flex flex-col items-center min-h-dvh p-4 md:pb-8'>
+        <div className='flex justify-between items-start gap-3 w-full'>
+          <WeatherDisplay />
+          <div className='flex gap-2 sm:gap-3 ml-auto'>
+            <WallpaperMenu wallpaper={wallpaper} />
+            <GlassSwitch glass={glass} onChange={setGlass} />
+          </div>
         </div>
 
-        {/* Right side */}
-        <div className='flex flex-col justify-center items-center gap-[2rem] transform-gpu will-change-transform'>
-          <div className='lg:py-[1.25rem] py-4 flex items-center justify-around gap-8 transform-gpu will-change-transform'>
-            <WeatherDisplay className='md:w-auto w-48' />
-            <div className='md:w-auto w-48 flex justify-center'>
-              <TimeDisplay />
-            </div>
-          </div>
-          <div className='mb-4 -translate-y-4'>
-            <AppsDisplay />
-          </div>
+        <main className='relative z-10 flex flex-col items-center gap-5 w-full mt-[4vh] mb-10'>
+          <TimeDisplay />
+          <SiteSearch />
+        </main>
+
+        {/* Just below the middle, so the top of the tower still shows */}
+        <div className='flex-1 flex items-center pb-[12vh]'>
+          <AppsDisplay />
         </div>
       </div>
     </Wallpaper>

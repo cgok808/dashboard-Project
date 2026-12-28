@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { GlassCard } from "./GlassCard";
 
 const TimeDisplay = () => {
   const [time, setTime] = useState(new Date());
@@ -25,23 +24,23 @@ const TimeDisplay = () => {
   const day = time.getDate();
   const year = time.getFullYear();
 
-  const customDate = `${weekday.slice(0, 3)} • ${month.slice(0, 3)} ${day}, ${year}`;
+  const customDate = `${weekday.slice(0, 3)}, ${month.slice(0, 3)} ${day}, ${year}`;
 
   return (
-   <GlassCard className="w-fit max-w-lg">
-    <div className='text-center lg:text-left'>
-      <h1 className='font-bold mb-2 leading-tight border-(color:--fg)/20 border-b-2 pb-2 text-3xl md:text-4xl lg:text-5xl'>
-        {greeting}!
+    <header className='text-center text-(--on-sky)'>
+      <time
+        dateTime={time.toISOString()}
+        className='block font-bold leading-none tracking-wide text-7xl md:text-8xl'
+      >
+        {time.toLocaleTimeString(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+        })}
+      </time>
+      <h1 className='mt-3 text-xl md:text-2xl font-medium'>
+        {greeting} • {customDate}
       </h1>
-      <h2 className='mb-1 text-lg md:text-xl lg:text-2xl leading-tight'>
-        {customDate}
-      </h2>
-      <p className='text-base md:text-lg lg:text-xl leading-tight'>
-        It is currently:{" "}
-        <time dateTime={time.toISOString()}>{time.toLocaleTimeString()}</time>
-      </p>
-    </div>
-  </GlassCard>
+    </header>
   );
 };
 
