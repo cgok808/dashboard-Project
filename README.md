@@ -6,7 +6,7 @@ A personal browser start page / new-tab replacement, built with React, Vite, and
 
 - **Time-aware wallpaper** — background image changes with the time of day (morning, day, evening, night).
 - **Greeting & clock** — live greeting, date, and time display.
-- **Weather** — current conditions and today's high/low via [WeatherAPI](https://www.weatherapi.com/), based on your location.
+- **Weather** — current conditions and today's high/low via [Open-Meteo](https://open-meteo.com/), with your approximate location from [GeoJS](https://www.geojs.io/). No API key needed.
 - **To-do list** — quick task list persisted to `localStorage`, with inline editing.
 - **Site search** — a single search box that defaults to Google, with shortcut prefixes to jump straight to other sites:
   - `r <query>` — Reddit
@@ -15,25 +15,18 @@ A personal browser start page / new-tab replacement, built with React, Vite, and
   - `sp <query>` — Spotify
 - **App shortcuts** — quick-launch icons for frequently used sites (YouTube, Reddit, Spotify, Steam, GitHub, Google Drive, Gmail), with a toggle for an alternate icon set.
 
-All UI panels use a shared glassmorphism card style (`GlassCard`).
+All UI panels use a shared glassmorphism card style (`GlassCard`). A switch in the top-right corner changes between dark glass (the default) and white glass, and your choice is saved. To change the default, edit `DEFAULT_GLASS` in `src/pages/Home.jsx`.
 
 ## Getting started
 
 ### Prerequisites
 
 - Node.js
-- A [WeatherAPI](https://www.weatherapi.com/) API key (free tier works)
 
 ### Setup
 
 ```bash
 npm install
-```
-
-Create a `.env` file in the project root with your WeatherAPI key:
-
-```
-VITE_WEATHER_API_KEY=your_api_key_here
 ```
 
 ### Development
@@ -77,5 +70,6 @@ src/
     SiteSearch.jsx         # Search box with shortcuts
     AppsDisplay.jsx        # Quick-launch app icons
     GlassCard.jsx          # Shared glass-panel container
+    GlassSwitch.jsx        # Dark / white glass switch
   assets/pictures/         # Time-of-day wallpaper images
 ```

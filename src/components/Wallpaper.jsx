@@ -4,24 +4,30 @@ import bgDay from "../assets/pictures/day.webp";
 import bgEvening from "../assets/pictures/evening.webp";
 import bgNight from "../assets/pictures/night.webp";
 
-const getImageForHour = (hour) => {
-  if (hour >= 5 && hour < 11) return bgMorning;
-  if (hour >= 11 && hour < 17) return bgDay;
-  if (hour >= 17 && hour <= 20) return bgEvening;
-  return bgNight;
+const images = {
+  morning: bgMorning,
+  day: bgDay,
+  evening: bgEvening,
+  night: bgNight,
+};
+
+const getPeriodForHour = (hour) => {
+  if (hour >= 5 && hour < 11) return "morning";
+  if (hour >= 11 && hour < 17) return "day";
+  if (hour >= 17 && hour <= 20) return "evening";
+  return "night";
 };
 
 const UPDATE_INTERVAL_MS = 1000;
 
-const Wallpaper = ({ children }) => {
-  const [bgImage, setBgImage] = useState(
-    getImageForHour(new Date().getHours())
+const Wallpaper = ({ children, glass }) => {
+  const [period, setPeriod] = useState(() =>
+    getPeriodForHour(new Date().getHours())
   );
 
   useEffect(() => {
     const updateBackground = () => {
-      const newBg = getImageForHour(new Date().getHours());
-      setBgImage((prev) => (prev !== newBg ? newBg : prev));
+      setPeriod(getPeriodForHour(new Date().getHours()));
     };
 
     updateBackground();
@@ -32,9 +38,11 @@ const Wallpaper = ({ children }) => {
 
   return (
     <div
-      className='bg-cover bg-center'
+      data-period={period}
+      data-glass={glass}
+      className='wallpaper bg-cover bg-center'
       style={{
-        backgroundImage: `url(${bgImage})`,
+        backgroundImage: `url(${images[period]})`,
         position: "fixed",
         top: 0,
         left: 0,

@@ -47,7 +47,7 @@ const SiteSearch = () => {
       : "";
 
   return (
-    <GlassCard className='z-40 w-full max-w-xs sm:max-w-sm md:max-w-md p-4 sm:p-6 backdrop-blur-md shadow-lg min-w-0'>
+    <GlassCard className='z-40 w-full max-w-xs sm:max-w-sm md:max-w-md p-4 sm:p-6 min-w-0'>
       <form onSubmit={handleSearch} className='flex flex-col gap-2'>
         <div className='flex gap-3'>
           <input
@@ -55,20 +55,20 @@ const SiteSearch = () => {
             placeholder='Search (r, yt, am, sp)...'
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className='focus:outline-none flex-grow min-w-0 p-2 sm:p-3 rounded-lg border border-white/30 bg-white/10 placeholder-black/70 text-black/70 font-bold tracking-wide transition-colors duration-300 ease-in-out text-sm sm:text-base'
+            className='field flex-grow min-w-0 p-2 sm:p-3 rounded-lg font-medium tracking-wide text-sm sm:text-base'
             aria-label='Search query'
           />
 
           <button
             type='submit'
-            className='w-full sm:w-auto px-5 py-2 sm:py-3 bg-white/30 hover:bg-white/50 rounded-lg text-white font-semibold text-sm sm:text-base transition-colors duration-300 ease-in-out'
+            className='flex-shrink-0 btn-glass px-5 py-2 sm:py-3 rounded-lg font-semibold text-sm sm:text-base'
             aria-label='Search'
           >
             Go
           </button>
         </div>
         {engineHint && (
-          <span className='text-sm font-bold tracking-wide text-black/70 px-1'>
+          <span className='text-sm font-medium tracking-wide text-(--fg)/80 px-1'>
             {engineHint}
           </span>
         )}

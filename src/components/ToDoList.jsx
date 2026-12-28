@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { PiCheckBold, PiPencilSimpleBold, PiXBold } from "react-icons/pi";
 import { GlassCard } from "./GlassCard";
 
 const ToDoList = () => {
@@ -65,8 +66,8 @@ const ToDoList = () => {
   }, [editingId]);
 
   return (
-    <GlassCard className='z-40 w-full max-w-xs sm:max-w-sm md:max-w-md p-4 sm:p-6 backdrop-blur-md shadow-lg min-w-0'>
-      <h2 className='text-xl text-black/70 sm:text-2xl mb-6 font-bold border-white/30 border-b-2 pb-2 tracking-wide'>
+    <GlassCard className='z-40 w-full max-w-xs sm:max-w-sm md:max-w-md p-4 sm:p-6 min-w-0'>
+      <h2 className='text-xl sm:text-2xl mb-6 font-bold border-(color:--fg)/20 border-b-2 pb-2 tracking-wide'>
         you remember?
       </h2>
 
@@ -78,23 +79,23 @@ const ToDoList = () => {
           onKeyDown={(e) => e.key === "Enter" && addTask()}
           aria-label='New task'
           placeholder='Add new task...'
-          className='focus:outline-none flex-grow min-w-0 p-2 sm:p-3 rounded-lg border border-white/30 bg-white/10 placeholder-black/70 text-black/70 font-bold transition-colors duration-300 ease-in-out text-sm sm:text-base'
+          className='field flex-grow min-w-0 p-2 sm:p-3 rounded-lg font-medium text-sm sm:text-base'
         />
         <button
           onClick={addTask}
           aria-label='Add task'
-          className='w-full sm:w-auto px-5 py-2 sm:py-3 bg-white/30 hover:bg-white/50 rounded-lg text-white font-semibold text-sm sm:text-base transition-colors duration-300 ease-in-out'
+          className='w-full sm:w-auto btn-glass px-5 py-2 sm:py-3 rounded-lg font-semibold text-sm sm:text-base'
         >
           Add
         </button>
       </div>
 
       <ul
-        className='text-white max-h-48 sm:max-h-56 overflow-y-auto scrollbar-thin scrollbar-track-transparent rounded-md '
+        className='max-h-48 sm:max-h-56 overflow-y-auto scrollbar-thin scrollbar-track-transparent rounded-md '
         style={{ scrollbarGutter: "stable" }}
       >
         {tasks.length === 0 && (
-          <li className='opacity-60 italic text-center select-none text-sm sm:text-base'>
+          <li className='opacity-75 italic text-center select-none text-sm sm:text-base'>
             No tasks yet
           </li>
         )}
@@ -109,7 +110,7 @@ const ToDoList = () => {
                 type='checkbox'
                 checked={task.done}
                 onChange={() => toggleDone(task.id)}
-                className='w-4 h-4 sm:w-5 sm:h-5 rounded-md border-2 border-white/50 transition-colors duration-300 ease-in-out flex-shrink-0'
+                className='w-4 h-4 sm:w-5 sm:h-5 cursor-pointer flex-shrink-0'
               />
               {editingId === task.id ? (
                 <input
@@ -118,13 +119,13 @@ const ToDoList = () => {
                   value={editText}
                   onChange={(e) => setEditText(e.target.value)}
                   onKeyDown={(e) => handleEditKeyDown(e, task.id)}
-                  className='focus:outline-none flex-grow min-w-0 p-1 rounded-md border border-white/40 bg-white/20 text-white placeholder-white/60 text-sm sm:text-base'
+                  className='field flex-grow min-w-0 p-1 rounded-md text-sm sm:text-base'
                   aria-label='Edit task'
                 />
               ) : (
                 <span
                   className={`text-sm sm:text-lg break-words whitespace-normal min-w-0 ${
-                    task.done ? "line-through text-white/60" : "text-white"
+                    task.done ? "line-through text-(--fg)/70" : ""
                   }`}
                 >
                   {task.text}
@@ -138,27 +139,27 @@ const ToDoList = () => {
                   onClick={() => saveEdit(task.id)}
                   aria-label='Save task'
                   title='Save task'
-                  className='px-2 py-1 bg-white/30 hover:bg-white/50 rounded text-white text-xs sm:text-sm font-semibold transition-colors'
+                  className='icon-btn p-1 text-(--fg)/80 sm:text-lg'
                 >
-                  Save
+                  <PiCheckBold />
                 </button>
               ) : (
                 <button
                   onClick={() => startEditing(task)}
                   aria-label='Edit task'
                   title='Edit task'
-                  className='px-2 py-1 bg-white/30 hover:bg-white/50 rounded text-white text-xs sm:text-sm font-semibold transition-colors'
+                  className='icon-btn p-1 text-(--fg)/80 sm:text-lg'
                 >
-                  Edit
+                  <PiPencilSimpleBold />
                 </button>
               )}
               <button
                 onClick={() => deleteTask(task.id)}
                 aria-label={`Delete task: ${task.text}`}
                 title='Delete task'
-                className='flex items-center justify-center text-red-400 hover:text-red-600 font-bold text-xl transition duration-300 ease-in-out select-none'
+                className='icon-btn p-1 text-(--fg)/80 sm:text-lg'
               >
-                &times;
+                <PiXBold />
               </button>
             </div>
           </li>

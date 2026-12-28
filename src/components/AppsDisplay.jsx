@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  PiSpotifyLogoBold,
+  PiSpotifyLogo,
   PiSteamLogo,
   PiGithubLogo,
   PiRedditLogo,
@@ -16,14 +16,12 @@ const AppIcon = ({ href, label, Icon, onPress, animating }) => (
   <a
     href={href}
     rel='noopener noreferrer'
-    className='hover:opacity-75 focus:outline-none rounded'
+    className='icon-btn'
     aria-label={label}
     onMouseDown={onPress}
   >
     <Icon
-      className={`transform transition-transform duration-300 hover:scale-110 ${
-        animating ? "animate-pop" : ""
-      }`}
+      className={animating ? "animate-pop" : ""}
     />
   </a>
 );
@@ -47,7 +45,7 @@ const appIcons = [
     id: 3,
     href: "https://spotify.com",
     label: "Spotify",
-    Icon: PiSpotifyLogoBold,
+    Icon: PiSpotifyLogo,
     group: 1,
   },
   {
@@ -113,7 +111,7 @@ const AppsDisplay = () => {
             key={groupId}
             className='p-4 inline-flex max-w-max transform-gpu will-change-transform'
           >
-            <ul className='flex items-center gap-4 text-3xl md:text-4xl lg:text-6xl text-white'>
+            <ul className='flex items-center gap-4 text-3xl md:text-4xl lg:text-6xl'>
               {iconsToShow.map((app) => (
                 <li key={app.id} className='p-2'>
                   <AppIcon
@@ -132,16 +130,16 @@ const AppsDisplay = () => {
                       triggerAnim("toggle");
                       setAltBottom((s) => !s);
                     }}
-                    className='hover:opacity-75 focus:outline-none rounded'
+                    className='icon-btn'
                     aria-pressed={altBottom}
                     aria-label={
                       altBottom ? "Show default icons" : "Show alternate icons"
                     }
                   >
                     <PiArrowsClockwise
-                      className={`transform transition-transform duration-300 hover:scale-110 ${
+                      className={
                         animatingId === "toggle" ? "animate-pop" : ""
-                      }`}
+                      }
                     />
                   </button>
                 </li>
