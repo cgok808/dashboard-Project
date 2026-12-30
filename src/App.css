@@ -2,9 +2,13 @@
 
 @import "tailwindcss";
 
-/* Every size is in rem, so this scales the whole UI to 85% */
+/* Every size is in rem, so this scales the whole UI */
 html {
   font-size: 85%;
+
+  @media (any-pointer: coarse) and (width >= 48rem) {
+    font-size: 93.5%; /* touchscreen laptops and tablets */
+  }
 }
 
 * {
