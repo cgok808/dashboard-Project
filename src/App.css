@@ -87,6 +87,11 @@ html {
   backdrop-filter: blur(14px) saturate(1.3);
 }
 
+/* The live sky can be very pale, so dark glass needs more tint for white text */
+:where([data-weather][data-glass="dark"]) .glass {
+  --alpha: 0.58;
+}
+
 .field {
   color-scheme: var(--scheme);
   color: var(--fg);
@@ -254,8 +259,27 @@ li:nth-child(even) > .jiggle {
   }
 }
 
-/* Keeps the clock readable over busy photos */
-[data-custom] header {
+/* The live weather sky, over the wallpaper and behind everything else */
+.weather-sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  animation: sky-in 900ms ease;
+}
+.weather-sky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@keyframes sky-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Keeps the clock readable over busy photos and moving clouds */
+:is([data-custom], [data-weather]) header {
   text-shadow: 0 0 1rem var(--sky-shadow);
 }
 

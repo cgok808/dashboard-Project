@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import {
   PiCloud,
   PiCloudFog,
@@ -10,68 +9,24 @@ import {
   PiMoonStars,
   PiSun,
 } from "react-icons/pi";
+import { getKind } from "../utils/weather";
 import { GlassCard } from "./GlassCard";
 
-// WMO weather codes, as used by Open-Meteo: https://open-meteo.com/en/docs
-const getCondition = (code, isDay) => {
-  if (code === 0) return ["Clear", isDay ? PiSun : PiMoonStars];
-  if (code <= 2) return ["Partly cloudy", isDay ? PiCloudSun : PiCloudMoon];
-  if (code === 3) return ["Overcast", PiCloud];
-  if (code <= 48) return ["Fog", PiCloudFog];
-  if (code >= 95) return ["Thunderstorm", PiCloudLightning];
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86)
-    return ["Snow", PiCloudSnow];
-  return ["Rain", PiCloudRain];
-};
-
-const getJson = async (url) => {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  return res.json();
-};
-
-// Neither service needs an API key
-const loadWeather = async () => {
-  const place = await getJson("https://get.geojs.io/v1/ip/geo.json");
-  const params = new URLSearchParams({
-    latitude: place.latitude,
-    longitude: place.longitude,
-    current: "temperature_2m,apparent_temperature,is_day,weather_code",
-    daily: "temperature_2m_max,temperature_2m_min",
-    temperature_unit: "fahrenheit",
-    timezone: "auto",
-    forecast_days: "1",
-  });
-  const { current, daily } = await getJson(
-    `https://api.open-meteo.com/v1/forecast?${params}`
-  );
-  return {
-    name: place.city || place.region || "Local weather",
-    code: current.weather_code,
-    isDay: current.is_day === 1,
-    temp: current.temperature_2m,
-    feelsLike: current.apparent_temperature,
-    high: daily.temperature_2m_max[0],
-    low: daily.temperature_2m_min[0],
-  };
-};
+const getCondition = (code, isDay) =>
+  ({
+    clear: ["Clear", isDay ? PiSun : PiMoonStars],
+    partly: ["Partly cloudy", isDay ? PiCloudSun : PiCloudMoon],
+    overcast: ["Overcast", PiCloud],
+    fog: ["Fog", PiCloudFog],
+    storm: ["Thunderstorm", PiCloudLightning],
+    snow: ["Snow", PiCloudSnow],
+    rain: ["Rain", PiCloudRain],
+  })[getKind(code)];
 
 const PILL =
   "flex items-center gap-2 h-10 px-4 rounded-full min-w-0 whitespace-nowrap";
 
-const WeatherDisplay = () => {
-  const [weather, setWeather] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    loadWeather()
-      .then(setWeather)
-      .catch((err) => {
-        console.error("Weather failed to load:", err);
-        setFailed(true);
-      });
-  }, []);
-
+const WeatherDisplay = ({ weather, failed }) => {
   if (!weather)
     return (
       <GlassCard className={PILL}>

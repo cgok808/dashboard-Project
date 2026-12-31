@@ -17,6 +17,10 @@ const useCustomWallpaper = () => {
   const [isOn, setIsOn] = useState(
     () => localStorage.getItem("wallpaper") === "custom"
   );
+  // The live sky covers the wallpaper, so turning it off brings back your choice
+  const [isWeather, setIsWeather] = useState(
+    () => localStorage.getItem("weather-sky") === "on"
+  );
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -37,7 +41,13 @@ const useCustomWallpaper = () => {
   // Frees the old photo's memory when it is replaced or removed
   useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo]);
 
+  const showWeather = (on) => {
+    setIsWeather(on);
+    localStorage.setItem("weather-sky", on ? "on" : "off");
+  };
+
   const show = (custom) => {
+    showWeather(false);
     setIsOn(custom);
     localStorage.setItem("wallpaper", custom ? "custom" : "time");
   };
@@ -56,7 +66,8 @@ const useCustomWallpaper = () => {
   };
 
   const remove = async () => {
-    show(false);
+    setIsOn(false);
+    localStorage.setItem("wallpaper", "time");
     setPhoto(null);
     await deletePhoto();
   };
@@ -65,8 +76,10 @@ const useCustomWallpaper = () => {
     photo,
     isOn: isOn && Boolean(photo),
     isWaiting: isOn && isLoading,
+    isWeather,
     error,
     show,
+    showWeather,
     choose,
     remove,
   };

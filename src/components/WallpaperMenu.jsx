@@ -1,8 +1,16 @@
 import { useRef } from "react";
 import { PiCheckBold, PiImage } from "react-icons/pi";
+import { PREVIEW_WEATHER } from "../utils/weather";
 
-const WallpaperMenu = ({ wallpaper }) => {
-  const { photo, isOn, error, show, choose, remove } = wallpaper;
+const PREVIEW_TIMES = [
+  ["day", "Day"],
+  ["sunset", "Sunset"],
+  ["night", "Night"],
+];
+
+const WallpaperMenu = ({ wallpaper, preview, onPreview }) => {
+  const { photo, isOn, isWeather, error, show, showWeather, choose, remove } =
+    wallpaper;
   const fileRef = useRef(null);
 
   const handleFile = (e) => {
@@ -11,16 +19,34 @@ const WallpaperMenu = ({ wallpaper }) => {
     e.target.value = ""; // so the same file can be picked again
   };
 
-  const renderChoice = (label, custom) => (
+  const renderChoice = (label, isChosen, onChoose) => (
     <button
       type='button'
-      aria-pressed={isOn === custom}
-      onClick={() => show(custom)}
+      aria-pressed={isChosen}
+      onClick={onChoose}
       className='option flex items-center justify-between px-3 py-2 rounded-lg'
     >
       {label}
-      {isOn === custom && <PiCheckBold />}
+      {isChosen && <PiCheckBold />}
     </button>
+  );
+
+  const renderPreview = (label, name, realLabel, options) => (
+    <label className='flex items-center justify-between gap-3 text-sm'>
+      {label}
+      <select
+        value={preview[name]}
+        onChange={(e) => onPreview({ ...preview, [name]: e.target.value })}
+        className='field w-32 shrink-0 px-2 py-1.5 rounded-lg cursor-pointer'
+      >
+        <option value=''>{realLabel}</option>
+        {options.map(([value, text]) => (
+          <option key={value} value={value}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 
   return (
@@ -42,8 +68,16 @@ const WallpaperMenu = ({ wallpaper }) => {
       >
         <div className='flex flex-col gap-2 text-left'>
           <h2 className='font-bold'>Wallpaper</h2>
-          {renderChoice("Time of day", false)}
-          {photo && renderChoice("My photo", true)}
+          {renderChoice("Time of day", !isWeather && !isOn, () => show(false))}
+          {renderChoice("Live weather", isWeather, () => showWeather(true))}
+          {isWeather && (
+            <div className='flex flex-col gap-2 px-1 pb-1'>
+              {renderPreview("Weather", "code", "Real weather", PREVIEW_WEATHER)}
+              {renderPreview("Time", "time", "Real time", PREVIEW_TIMES)}
+            </div>
+          )}
+          {photo &&
+            renderChoice("My photo", !isWeather && isOn, () => show(true))}
           <button
             type='button'
             onClick={() => fileRef.current.click()}

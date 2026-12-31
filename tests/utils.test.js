@@ -10,6 +10,7 @@ import {
 import { matchesIcon } from "../src/utils/iconSearch.js";
 import { getSearch } from "../src/utils/search.js";
 import { getTheme } from "../src/utils/wallpaper.js";
+import { applyPreview, getSky, getSun } from "../src/utils/weather.js";
 
 test("search prefixes pick the site", () => {
   assert.equal(
@@ -87,4 +88,54 @@ test("icon search matches word starts and everyday words", () => {
   assert.ok(matchesIcon("globe", ""));
   assert.ok(!matchesIcon("shopping cart", "art"));
   assert.ok(!matchesIcon("globe", "constructor"));
+});
+
+const HOUR = 3600;
+const weather = (code) => ({
+  code,
+  isDay: true,
+  wind: 10,
+  sunrise: 7 * HOUR,
+  sunset: 17 * HOUR,
+});
+
+test("the sky shows the same weather as the forecast", () => {
+  const noon = (code) => getSky(weather(code), 12 * HOUR);
+  assert.ok(noon(0).clouds < noon(2).clouds && noon(2).clouds < noon(3).clouds);
+  assert.ok(noon(61).rain > 0 && noon(61).rain < noon(65).rain);
+  assert.ok(noon(75).snow > 0 && !noon(75).rain);
+  assert.ok(noon(95).lightning && noon(95).rain > 0);
+  assert.ok(noon(45).fog > noon(3).fog);
+});
+
+test("the sun follows sunrise and sunset, even on a later day", () => {
+  const at = (hour) => getSun(weather(0), hour * HOUR);
+  assert.equal(at(12).daylight, 1);
+  assert.equal(at(12).progress, 0.5);
+  assert.equal(at(1).daylight, 0);
+  assert.ok(at(17).golden > 0.9);
+  assert.deepEqual(at(36), at(12));
+  // No sunrise near the poles
+  const polar = { isDay: false, sunrise: 0, sunset: 0 };
+  assert.equal(getSun(polar, 12 * HOUR).daylight, 0);
+});
+
+test("the clock is dark on a bright sky and white in the rain or at night", () => {
+  const clock = (code, hour) =>
+    getSky(weather(code), hour * HOUR).theme["--on-sky"];
+  assert.notEqual(clock(0, 12), "#fff");
+  assert.equal(clock(63, 12), "#fff");
+  assert.equal(clock(0, 1), "#fff");
+});
+
+test("a preview replaces only what was chosen", () => {
+  const now = 12 * HOUR;
+  const real = weather(3);
+  assert.deepEqual(applyPreview(real, { code: "", time: "" }, now), real);
+  const snow = applyPreview(real, { code: "75", time: "" }, now);
+  assert.ok(getSky(snow, now).snow > 0 && snow.sunset === real.sunset);
+  const night = applyPreview(real, { code: "0", time: "night" }, now);
+  assert.equal(getSky(night, now).daylight, 0);
+  assert.equal(applyPreview(null, { code: "", time: "day" }, now), null);
+  assert.ok(getSky(applyPreview(null, { code: "0", time: "" }, now), now));
 });

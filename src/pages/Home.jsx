@@ -6,7 +6,9 @@ import WeatherDisplay from "../components/WeatherDisplay";
 import SiteSearch from "../components/SiteSearch";
 import GlassSwitch from "../components/GlassSwitch";
 import WallpaperMenu from "../components/WallpaperMenu";
+import WeatherSkyButton from "../components/WeatherSkyButton";
 import useCustomWallpaper from "../hooks/useCustomWallpaper";
+import useWeather from "../hooks/useWeather";
 
 const DEFAULT_GLASS = "dark"; // "dark" or "white"
 
@@ -18,18 +20,34 @@ const getSavedGlass = () => {
 const Home = () => {
   const [glass, setGlass] = useState(getSavedGlass);
   const wallpaper = useCustomWallpaper();
+  // Not saved, so a test sky never sticks around
+  const [preview, setPreview] = useState({ code: "", time: "" });
+  const { weather, failed } = useWeather();
 
   useEffect(() => {
     localStorage.setItem("glass", glass);
   }, [glass]);
 
   return (
-    <Wallpaper glass={glass} custom={wallpaper}>
+    <Wallpaper
+      glass={glass}
+      custom={wallpaper}
+      weather={weather}
+      preview={preview}
+    >
       <div className='flex flex-col items-center min-h-dvh p-4 md:pb-8'>
         <div className='flex justify-between items-start gap-3 w-full'>
-          <WeatherDisplay />
+          <WeatherDisplay weather={weather} failed={failed} />
           <div className='flex gap-2 sm:gap-3 ml-auto'>
-            <WallpaperMenu wallpaper={wallpaper} />
+            <WeatherSkyButton
+              isOn={wallpaper.isWeather}
+              onChange={wallpaper.showWeather}
+            />
+            <WallpaperMenu
+              wallpaper={wallpaper}
+              preview={preview}
+              onPreview={setPreview}
+            />
             <GlassSwitch glass={glass} onChange={setGlass} />
           </div>
         </div>
